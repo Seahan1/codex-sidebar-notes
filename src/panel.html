@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>侧栏笔记</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font: 14px/1.6 system-ui, sans-serif;
+      --muted: light-dark(#505967, #b5bcc6);
+      --border: light-dark(#c5cbd3, #515862);
+      --action: light-dark(#202833, #dfe5ec);
+    }
+
+    body {
+      margin: 0;
+      color: CanvasText;
+    }
+
+    main {
+      max-width: 42rem;
+      margin-inline: auto;
+      padding: 1rem;
+    }
+
+    fieldset {
+      display: grid;
+      gap: .75rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      min-inline-size: 0;
+    }
+
+    label[for="excerpt"] { font-weight: 600; }
+
+    textarea, #export-directory {
+      box-sizing: border-box;
+      width: 100%;
+      padding: .75rem;
+      border: 1px solid var(--border);
+      border-radius: .5rem;
+      background: Canvas;
+      color: CanvasText;
+      font: inherit;
+    }
+
+    textarea { min-height: 6.5rem; resize: vertical; }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .save-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+    button {
+      min-height: 2rem;
+      padding: .25rem .75rem;
+      border: 0;
+      border-radius: .375rem;
+      background: var(--action);
+      color: Canvas;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .65; cursor: default; }
+    .secondary { border: 1px solid var(--border); background: Canvas; color: CanvasText; }
+    .edit-excerpt { margin-top: .5rem; }
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+    #status { min-height: 1.6em; margin-block: .375rem .75rem; color: var(--muted); }
+    section { border-top: 1px solid var(--border); padding-top: .75rem; }
+    .saved-heading { margin-bottom: .5rem; }
+    #saved-heading { font-size: 1rem; margin: 0; }
+    #export-status { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+    #export-status:not(:empty) { margin-bottom: .5rem; }
+    #export-settings {
+      box-sizing: border-box;
+      width: min(28rem, calc(100% - 2rem));
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: .5rem;
+      background: Canvas;
+      color: CanvasText;
+    }
+    #export-settings::backdrop { background: rgb(0 0 0 / .4); }
+    #export-settings-heading { font-size: 1rem; margin: 0 0 .75rem; }
+    #export-settings-status { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+    #export-settings-status:not(:empty) { margin-top: .5rem; }
+    #empty { color: var(--muted); margin: 0; }
+    #highlights { display: grid; gap: .875rem; list-style: none; margin: 0; padding: 0; }
+    #highlights > li { min-width: 0; border-top: 1px solid var(--border); padding-top: .75rem; }
+
+    .markdown {
+      overflow-wrap: anywhere;
+      overflow-x: auto;
+    }
+
+    #excerpt-preview { padding: .75rem; border: 1px solid var(--border); border-radius: .5rem; }
+    .markdown > :first-child { margin-top: 0; }
+    .markdown > :last-child { margin-bottom: 0; }
+    .markdown img { max-width: 100%; }
+    .markdown table { border-collapse: collapse; }
+    .markdown :is(th, td) { border: 1px solid var(--border); padding: .25rem .5rem; }
+
+    .markdown pre {
+      overflow-x: auto;
+      padding: .75rem;
+      border-radius: .375rem;
+      background: light-dark(#f0f3f6, #222830);
+    }
+
+    .markdown blockquote {
+      margin-inline: 0;
+      border-inline-start: .2rem solid var(--border);
+      padding-inline-start: .75rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <form id="excerpt-form">
+      <fieldset id="fields" disabled>
+        <label for="excerpt">笔记原文</label>
+        <textarea id="excerpt" rows="3" placeholder="写下笔记或粘贴对话内容" required></textarea>
+        <div id="excerpt-preview" class="markdown" role="region" aria-label="格式化预览" hidden></div>
+        <div class="actions">
+          <div class="save-actions">
+            <button id="save-excerpt" type="submit">保存笔记</button>
+            <button id="cancel-edit" class="secondary" type="button" hidden>取消</button>
+          </div>
+          <button id="toggle-preview" class="secondary" type="button" aria-controls="excerpt-preview" disabled>预览</button>
+        </div>
+      </fieldset>
+    </form>
+    <p id="status" role="status">正在读取笔记</p>
+    <section aria-labelledby="saved-heading">
+      <div class="actions saved-heading">
+        <h1 id="saved-heading">已保存的笔记</h1>
+        <div class="save-actions">
+          <button id="open-export-settings" class="secondary" type="button" aria-haspopup="dialog" disabled>导出目录</button>
+          <button id="export-highlights" type="button" disabled>导出笔记</button>
+        </div>
+      </div>
+      <p id="export-status" role="status"></p>
+      <p id="empty" hidden>当前会话还没有笔记。</p>
+      <ul id="highlights" role="list"></ul>
+    </section>
+    <dialog id="export-settings" aria-labelledby="export-settings-heading">
+      <h2 id="export-settings-heading">导出目录</h2>
+      <form id="export-settings-form">
+        <fieldset id="export-settings-fields">
+          <label for="export-directory">目标文件夹的完整路径</label>
+          <input id="export-directory" type="text" spellcheck="false" required autofocus>
+          <div class="save-actions">
+            <button id="save-export-directory" type="submit">保存目录</button>
+            <button id="cancel-export-settings" class="secondary" type="button">取消</button>
+          </div>
+        </fieldset>
+        <p id="export-settings-status" role="status"></p>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

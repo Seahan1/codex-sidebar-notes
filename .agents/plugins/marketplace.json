@@ -1,0 +1,20 @@
+{
+  "name": "highlights-local",
+  "interface": {
+    "displayName": "本地摘录插件"
+  },
+  "plugins": [
+    {
+      "name": "codex-highlights",
+      "source": {
+        "source": "local",
+        "path": "./dist/plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "codex-highlights",
+  "version": "0.5.1",
+  "description": "在 Codex 会话侧栏记录、编辑和导出笔记。",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "侧栏笔记",
+        "shortDescription": "在侧栏随手记下会话中的重点，并导出到本机目录。",
+        "category": "Productivity"
+      }
+    }
+  }
+}
