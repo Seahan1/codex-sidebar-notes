@@ -1,7 +1,7 @@
 {
   "name": "highlights-local",
   "interface": {
-    "displayName": "本地摘录插件"
+    "displayName": "Local Notes Plugins"
   },
   "plugins": [
     {

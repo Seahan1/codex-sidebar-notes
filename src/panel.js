@@ -3,7 +3,7 @@ import MarkdownIt from 'markdown-it';
 import TurndownService from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
 
-const app = new App({ name: '侧栏笔记', version: '0.1.0' });
+const app = new App({ name: 'Sidebar Notes', version: '0.1.0' });
 const markdown = new MarkdownIt();
 const turndown = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced' });
 turndown.use(gfm);
@@ -43,7 +43,7 @@ function showPreview(visible) {
   excerpt.hidden = visible;
   excerptLabel.hidden = visible;
   preview.hidden = !visible;
-  previewButton.textContent = visible ? '返回编辑' : '预览';
+  previewButton.textContent = visible ? 'Back to Editor' : 'Preview';
 }
 
 function draftChanged() {
@@ -59,8 +59,8 @@ function updateEditButtons() {
 
 function loadEditor(text) {
   excerpt.value = text;
-  excerptLabel.textContent = editing ? '编辑笔记' : '笔记原文';
-  saveButton.textContent = editing ? '保存修改' : '保存笔记';
+  excerptLabel.textContent = editing ? 'Edit Note (Markdown)' : 'Note (Markdown)';
+  saveButton.textContent = editing ? 'Save Changes' : 'Save Note';
   cancelButton.hidden = editing === null;
   showPreview(false);
   draftChanged();
@@ -83,7 +83,7 @@ function render(highlights) {
     const editButton = document.createElement('button');
     editButton.type = 'button';
     editButton.className = 'edit-excerpt secondary';
-    editButton.textContent = '编辑';
+    editButton.textContent = 'Edit';
     editButton.addEventListener('click', () => {
       editing = { id, draft: excerpt.value };
       loadEditor(text);
@@ -123,7 +123,7 @@ app.ontoolresult = (result) => {
     updateEditButtons();
     status.textContent = '';
   } catch (error) {
-    status.textContent = `无法读取笔记。${error.message}`;
+    status.textContent = `Could not load notes. ${error.message}`;
   }
 };
 
@@ -153,14 +153,14 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const text = excerpt.value;
   if (!text.trim()) {
-    excerpt.setCustomValidity('请输入要保存的笔记。');
+    excerpt.setCustomValidity('Enter a note to save.');
     excerpt.reportValidity();
     return;
   }
 
   fields.disabled = true;
   updateEditButtons();
-  status.textContent = '正在保存笔记';
+  status.textContent = 'Saving note';
   try {
     const request = editing
       ? { name: 'update_highlight', arguments: { id: editing.id, text } }
@@ -168,9 +168,9 @@ form.addEventListener('submit', async (event) => {
     const result = await app.callServerTool(request);
     applyResult(result);
     finishEditing();
-    status.textContent = '已保存';
+    status.textContent = 'Saved';
   } catch (error) {
-    status.textContent = `无法保存笔记。${error.message}`;
+    status.textContent = `Could not save the note. ${error.message}`;
   } finally {
     fields.disabled = false;
     updateEditButtons();
@@ -181,7 +181,7 @@ form.addEventListener('submit', async (event) => {
 function openExportSettings(continueExport) {
   exportAfterSettings = continueExport;
   directoryInput.value = exportDirectory ?? '';
-  directorySubmit.textContent = continueExport ? '保存并导出' : '保存目录';
+  directorySubmit.textContent = continueExport ? 'Save and Export' : 'Save Folder';
   directoryStatus.textContent = '';
   directoryDialog.showModal();
 }
@@ -190,7 +190,7 @@ async function exportHighlights() {
   exporting = true;
   exportButton.disabled = true;
   directoryButton.disabled = true;
-  exportStatus.textContent = '正在导出';
+  exportStatus.textContent = 'Exporting notes';
   try {
     const result = await app.callServerTool({ name: 'export_highlights', arguments: {} });
     const data = resultData(result);
@@ -200,9 +200,9 @@ async function exportHighlights() {
       openExportSettings(true);
       return;
     }
-    exportStatus.textContent = `已导出到 ${data.path}`;
+    exportStatus.textContent = `Exported to ${data.path}`;
   } catch (error) {
-    exportStatus.textContent = `无法导出笔记。${error.message}`;
+    exportStatus.textContent = `Could not export notes. ${error.message}`;
   } finally {
     exporting = false;
     exportButton.disabled = list.childElementCount === 0;
@@ -220,7 +220,7 @@ directoryDialog.addEventListener('cancel', (event) => {
 directoryForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   directoryFields.disabled = true;
-  directoryStatus.textContent = '正在保存目录';
+  directoryStatus.textContent = 'Saving export folder';
   try {
     const result = await app.callServerTool({
       name: 'set_export_directory',
@@ -228,7 +228,7 @@ directoryForm.addEventListener('submit', async (event) => {
     });
     exportDirectory = resultData(result).exportDirectory;
   } catch (error) {
-    directoryStatus.textContent = `无法保存导出目录。${error.message}`;
+    directoryStatus.textContent = `Could not save the export folder. ${error.message}`;
     return;
   } finally {
     directoryFields.disabled = false;
@@ -238,10 +238,10 @@ directoryForm.addEventListener('submit', async (event) => {
   if (exportAfterSettings) {
     await exportHighlights();
   } else {
-    exportStatus.textContent = `导出目录已设为 ${exportDirectory}`;
+    exportStatus.textContent = `Export folder set to ${exportDirectory}`;
   }
 });
 
 app.connect().then(() => applyTheme(app.getHostContext())).catch((error) => {
-  status.textContent = `无法连接 Codex。${error.message}`;
+  status.textContent = `Could not connect to Codex. ${error.message}`;
 });

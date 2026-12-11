@@ -43,10 +43,10 @@ const writeExportSettings = database.prepare(`
 `);
 const server = new McpServer({ name: 'codex-highlights', version: '0.1.0' });
 const ui = { resourceUri, visibility: ['app'] };
-const excerptText = z.string().refine((text) => text.trim().length > 0, '请输入要保存的笔记。');
+const excerptText = z.string().refine((text) => text.trim().length > 0, 'Enter a note to save.');
 
 function threadIdFrom(meta) {
-  return z.string().min(1, '此面板需要 Codex 提供会话 ID。').parse(meta?.threadId);
+  return z.string().min(1, 'This panel requires a conversation ID from Codex.').parse(meta?.threadId);
 }
 
 function configuredExportDirectory() {
@@ -63,20 +63,20 @@ function panelResult(threadId) {
   };
 }
 
-registerAppResource(server, '侧栏笔记面板', resourceUri, { mimeType: RESOURCE_MIME_TYPE }, () => ({
+registerAppResource(server, 'Sidebar Notes Panel', resourceUri, { mimeType: RESOURCE_MIME_TYPE }, () => ({
   contents: [{ uri: resourceUri, mimeType: RESOURCE_MIME_TYPE, text: panelHtml }],
 }));
 
 registerAppTool(server, 'open_highlights', {
-  title: '侧栏笔记',
-  description: '查看当前会话的笔记。',
+  title: 'Sidebar Notes',
+  description: 'View notes for the current conversation.',
   inputSchema: z.object({}),
   annotations: { readOnlyHint: true },
   _meta: { ui, 'openai/ui': { entrypoints: [{ type: 'thread' }] } },
 }, (_args, extra) => panelResult(threadIdFrom(extra._meta)));
 
 registerAppTool(server, 'save_highlight', {
-  description: '将笔记保存到当前会话。',
+  description: 'Save a note to the current conversation.',
   inputSchema: z.object({ text: excerptText }),
   annotations: { destructiveHint: false, openWorldHint: false },
   _meta: { ui },
@@ -87,21 +87,21 @@ registerAppTool(server, 'save_highlight', {
 });
 
 registerAppTool(server, 'update_highlight', {
-  description: '修改当前会话中已保存的笔记。',
+  description: 'Edit a saved note in the current conversation.',
   inputSchema: z.object({ id: z.number().int().positive(), text: excerptText }),
   annotations: { destructiveHint: true, idempotentHint: true, openWorldHint: false },
   _meta: { ui },
 }, ({ id, text }, extra) => {
   const threadId = threadIdFrom(extra._meta);
   const { changes } = updateHighlight.run(text, threadId, id);
-  if (changes === 0) throw new Error('当前会话中找不到这条笔记。');
+  if (changes === 0) throw new Error('No matching note in this conversation.');
   return panelResult(threadId);
 });
 
 registerAppTool(server, 'set_export_directory', {
-  description: '保存笔记使用的本机导出目录。',
+  description: 'Set the local folder for exported notes.',
   inputSchema: z.object({
-    directory: z.string().refine(isAbsolute, '请输入完整的绝对目录路径。'),
+    directory: z.string().refine(isAbsolute, 'Enter an absolute folder path.'),
   }),
   annotations: { destructiveHint: false, idempotentHint: true, openWorldHint: false },
   _meta: { ui },
@@ -112,7 +112,7 @@ registerAppTool(server, 'set_export_directory', {
 });
 
 registerAppTool(server, 'export_highlights', {
-  description: '将当前会话的笔记导出为本机 .md 文件。',
+  description: 'Export notes from the current conversation to a local .md file.',
   inputSchema: z.object({}),
   annotations: { destructiveHint: true, idempotentHint: true, openWorldHint: false },
   _meta: { ui },

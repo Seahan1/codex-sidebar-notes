@@ -14,13 +14,13 @@ You need **Node.js 24 or later**, Codex Desktop, and the `codex` command in your
    codex plugin add codex-highlights@highlights-local
    ```
 
-3. Restart Codex. Open a local conversation and select the notes panel from the right-hand panel menu. The plugin interface is in Simplified Chinese.
+3. Restart Codex. Open a local conversation and select **Sidebar Notes** from the right-hand panel menu.
 
 ## Take notes and export
 
-1. Write a note or paste part of a reply into the sidebar. Switch between Markdown source and formatted preview as you edit, then save the note.
-2. Select the export button in the saved notes section. On your first export, enter the full path to a local folder, then save the folder and export. The plugin creates the folder if needed.
-3. Use the export folder button to change where future exports go.
+1. Write a note or paste part of a reply into the sidebar. Select **Preview** to check the formatting and **Save Note** to keep it.
+2. Select **Export Notes**. On your first export, enter the full path to a local folder and select **Save and Export**. The plugin creates the folder if needed.
+3. Use **Export Folder** to change where future exports go.
 
 Each conversation exports to one `.md` file in the selected folder. Exporting again replaces the file with the latest saved notes and overwrites any edits made directly in that file.
 

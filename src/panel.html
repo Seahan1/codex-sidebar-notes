@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>侧栏笔记</title>
+  <title>Sidebar Notes</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -127,40 +127,40 @@
   <main>
     <form id="excerpt-form">
       <fieldset id="fields" disabled>
-        <label for="excerpt">笔记原文</label>
-        <textarea id="excerpt" rows="3" placeholder="写下笔记或粘贴对话内容" required></textarea>
-        <div id="excerpt-preview" class="markdown" role="region" aria-label="格式化预览" hidden></div>
+        <label for="excerpt">Note (Markdown)</label>
+        <textarea id="excerpt" rows="3" placeholder="Write a note or paste an excerpt" required></textarea>
+        <div id="excerpt-preview" class="markdown" role="region" aria-label="Formatted preview" hidden></div>
         <div class="actions">
           <div class="save-actions">
-            <button id="save-excerpt" type="submit">保存笔记</button>
-            <button id="cancel-edit" class="secondary" type="button" hidden>取消</button>
+            <button id="save-excerpt" type="submit">Save Note</button>
+            <button id="cancel-edit" class="secondary" type="button" hidden>Cancel</button>
           </div>
-          <button id="toggle-preview" class="secondary" type="button" aria-controls="excerpt-preview" disabled>预览</button>
+          <button id="toggle-preview" class="secondary" type="button" aria-controls="excerpt-preview" disabled>Preview</button>
         </div>
       </fieldset>
     </form>
-    <p id="status" role="status">正在读取笔记</p>
+    <p id="status" role="status">Loading notes</p>
     <section aria-labelledby="saved-heading">
       <div class="actions saved-heading">
-        <h1 id="saved-heading">已保存的笔记</h1>
+        <h1 id="saved-heading">Saved Notes</h1>
         <div class="save-actions">
-          <button id="open-export-settings" class="secondary" type="button" aria-haspopup="dialog" disabled>导出目录</button>
-          <button id="export-highlights" type="button" disabled>导出笔记</button>
+          <button id="open-export-settings" class="secondary" type="button" aria-haspopup="dialog" disabled>Export Folder</button>
+          <button id="export-highlights" type="button" disabled>Export Notes</button>
         </div>
       </div>
       <p id="export-status" role="status"></p>
-      <p id="empty" hidden>当前会话还没有笔记。</p>
+      <p id="empty" hidden>No notes in this conversation yet.</p>
       <ul id="highlights" role="list"></ul>
     </section>
     <dialog id="export-settings" aria-labelledby="export-settings-heading">
-      <h2 id="export-settings-heading">导出目录</h2>
+      <h2 id="export-settings-heading">Export Folder</h2>
       <form id="export-settings-form">
         <fieldset id="export-settings-fields">
-          <label for="export-directory">目标文件夹的完整路径</label>
+          <label for="export-directory">Full folder path</label>
           <input id="export-directory" type="text" spellcheck="false" required autofocus>
           <div class="save-actions">
-            <button id="save-export-directory" type="submit">保存目录</button>
-            <button id="cancel-export-settings" class="secondary" type="button">取消</button>
+            <button id="save-export-directory" type="submit">Save Folder</button>
+            <button id="cancel-export-settings" class="secondary" type="button">Cancel</button>
           </div>
         </fieldset>
         <p id="export-settings-status" role="status"></p>
